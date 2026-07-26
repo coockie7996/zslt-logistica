@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZSLT | Logística y Transporte Especializado</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          silver: {
+            50: '#f9fafb',
+            100: '#f3f4f6',
+            200: '#e5e7eb',
+            300: '#d1d5db',
+            400: '#9ca3af',
+            600: '#4b5563',
+            800: '#1f2937',
+            900: '#111827',
+          }
+        }
+      }
+    }
+  }
+</script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+  * { font-family: 'Plus Jakarta Sans', sans-serif; }
+  
+  .executive-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.04);
+    transition: all 0.3s ease;
+  }
+  .executive-card:hover {
+    box-shadow: 0 10px 30px -4px rgba(0, 0, 0, 0.08);
+  }
+
+  .btn-black {
+    background: #000000;
+    color: #ffffff;
+    transition: all 0.3s ease;
+  }
+  .btn-black:hover {
+    background: #262626;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+
+  .btn-tab-active {
+    background: #000000 !important;
+    color: #ffffff !important;
+  }
+
+  #map {
+    height: 320px;
+    border-radius: 0.75rem;
+  }
+  
+  .loader {
+    border: 3px solid #e5e7eb;
+    border-top: 3px solid #000000;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+  
+  .section-content { display: none; }
+  .section-content.active { display: block; animation: fadeIn 0.4s ease-in-out; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body class="bg-white text-neutral-900 min-h-screen selection:bg-black selection:text-white">
+
+  <!-- Header Ejecutivo / Navegación por Pestañas -->
+  <header class="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-md border-b border-neutral-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <!-- Contenedor del Logo PNG con respaldo de seguridad -->
+        <div class="h-10 flex items-center justify-center">
+          <img src="{{ url_for('static', filename='Logotipo.png') }}" alt="ZSLT Logotipo" class="h-9 w-auto object-contain" onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='flex';">
+          <div id="logoFallback" class="hidden items-center gap-2 bg-black text-white px-3 py-1.5 rounded-lg font-black tracking-widest text-sm">
+            ZSLT
+          </div>
+        </div>
+        <div class="hidden sm:block border-l border-neutral-300 pl-3">
+          <span class="text-xs font-bold tracking-widest text-neutral-500 uppercase block">Logística y Transporte</span>
+        </div>
+      </div>
+
+      <!-- Pestañas de Navegación -->
+      <nav class="flex items-center gap-2 bg-neutral-100 p-1.5 rounded-2xl border border-neutral-200">
+        <button onclick="cambiarSeccion('inicio', this)" class="tab-btn btn-tab-active px-4 py-2 rounded-xl text-xs font-bold tracking-wider uppercase transition">
+          Inicio
+        </button>
+        <button onclick="cambiarSeccion('rastreo', this)" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold tracking-wider uppercase text-neutral-600 hover:text-black transition">
+          Rastreo
+        </button>
+        <button onclick="cambiarSeccion('cotizador', this)" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold tracking-wider uppercase text-neutral-600 hover:text-black transition">
+          Cotizador
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-20">
+    
+    <!-- ================= SECCIÓN 1: INICIO ================= -->
+    <section id="seccion-inicio" class="section-content active space-y-16">
+      
+      <!-- Hero Principal -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center py-6">
+        <div class="space-y-6">
+          <span class="inline-block text-xs font-bold tracking-widest uppercase bg-neutral-100 text-neutral-800 px-3 py-1 rounded-full border border-neutral-200">
+            Infraestructura de Vanguardia
+          </span>
+          <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-neutral-900 leading-tight">
+            Conectamos el futuro de la cadena de suministro.
+          </h1>
+          <p class="text-neutral-500 text-base sm:text-lg font-normal leading-relaxed">
+            En <strong class="text-black">ZSLT</strong> operamos bajo los más altos estándares corporativos de seguridad, puntualidad y tecnología aplicada al transporte especializado en México.
+          </p>
+          <div class="flex flex-wrap gap-4 pt-2">
+            <button onclick="cambiarSeccion('cotizador', document.querySelectorAll('.tab-btn')[2])" class="btn-black px-6 py-3.5 rounded-xl font-bold flex items-center gap-2 shadow-sm">
+              <i class="fa-solid fa-calculator"></i> Cotizar Servicio
+            </button>
+            <button onclick="cambiarSeccion('rastreo', document.querySelectorAll('.tab-btn')[1])" class="px-6 py-3.5 rounded-xl font-bold bg-neutral-100 border border-neutral-300 text-neutral-800 hover:bg-neutral-200 transition">
+              <i class="fa-solid fa-satellite-dish mr-2"></i> Rastrear Activo
+            </button>
+          </div>
+        </div>
+        
+        <!-- Tarjeta Visual / Imagen Corporativa -->
+        <div class="executive-card p-6 rounded-3xl bg-neutral-50 relative overflow-hidden space-y-4">
+          <div class="flex justify-between items-center border-b border-neutral-200 pb-4">
+            <span class="text-xs font-mono uppercase tracking-widest text-neutral-500">ZSLT Performance Metrics</span>
+            <span class="w-3 h-3 rounded-full bg-black animate-pulse"></span>
+          </div>
+          <div class="h-64 rounded-2xl overflow-hidden bg-neutral-900 flex items-center justify-center text-white relative">
+            <div class="absolute inset-0 bg-gradient-to-tr from-black/80 via-black/40 to-transparent z-10 flex flex-col justify-end p-6">
+              <span class="text-xs font-mono text-neutral-300">Flota 100% Satelital</span>
+              <h3 class="text-xl font-bold text-white">Monitoreo y Control 24/7</h3>
+            </div>
+            <img src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?q=80&w=1000&auto=format&fit=crop" alt="Logística ZSLT" class="w-full h-full object-cover opacity-60 grayscale">
+          </div>
+        </div>
+      </div>
+
+      <!-- Tarjetas de Información Institucional -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pt-6">
+        <div class="executive-card p-8 rounded-2xl space-y-4">
+          <div class="w-12 h-12 rounded-xl bg-black text-white flex items-center justify-center text-xl">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+          <h3 class="text-xl font-bold text-neutral-900">Seguridad Total</h3>
+          <p class="text-neutral-500 text-sm leading-relaxed">
+            Protocolos estrictos de custodia, rastreo satelital ininterrumpido y pólizas de cobertura amplia para cada activo transportado.
+          </p>
+        </div>
+        
+        <div class="executive-card p-8 rounded-2xl space-y-4">
+          <div class="w-12 h-12 rounded-xl bg-black text-white flex items-center justify-center text-xl">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+          </div>
+          <h3 class="text-xl font-bold text-neutral-900">Puntualidad Crítica</h3>
+          <p class="text-neutral-500 text-sm leading-relaxed">
+            Optimización de rutas en tiempo real mediante algoritmos avanzados para garantizar entregas en tiempo y forma en toda la república.
+          </p>
+        </div>
+
+        <div class="executive-card p-8 rounded-2xl space-y-4">
+          <div class="w-12 h-12 rounded-xl bg-black text-white flex items-center justify-center text-xl">
+            <i class="fa-solid fa-network-wired"></i>
+          </div>
+          <h3 class="text-xl font-bold text-neutral-900">Cobertura Nacional</h3>
+          <p class="text-neutral-500 text-sm leading-relaxed">
+            Conectividad directa desde centros logísticos clave como Jalisco hacia cualquier destino corporativo del país de forma directa.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SECCIÓN 2: RASTREO (OCULTA POR DEFECTO) ================= -->
+    <section id="seccion-rastreo" class="section-content space-y-8">
+      <div class="max-w-3xl mx-auto executive-card rounded-2xl p-6 sm:p-10 bg-gradient-to-b from-white to-neutral-50">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="bg-neutral-900 text-white p-3 rounded-xl shadow-md">
+            <i class="fa-solid fa-satellite-dish text-base"></i>
+          </div>
+          <div>
+            <h2 class="text-xl font-bold text-neutral-900 tracking-wide">Rastreo Satelital de Envíos</h2>
+            <p class="text-xs text-neutral-500">Ingrese su folio corporativo para verificar estado y ubicación</p>
+          </div>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <input type="text" id="orderId" placeholder="EJ. ZMG-1001, AUT-2002" class="flex-1 bg-white border border-neutral-300 rounded-xl px-5 py-3.5 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:border-black transition uppercase font-mono tracking-wider shadow-sm">
+          <button type="button" onclick="rastrearPedido()" class="btn-black px-8 py-3.5 rounded-xl font-bold flex items-center justify-center gap-2 shadow-sm">
+            <i class="fa-solid fa-magnifying-glass"></i> Consultar Envío
+          </button>
+        </div>
+        <!-- Resultados del rastreo -->
+        <div id="resultado-rastreo" class="hidden mt-6 p-6 rounded-xl bg-white border border-neutral-200 shadow-sm"></div>
+      </div>
+    </section>
+
+    <!-- ================= SECCIÓN 3: COTIZADOR (OCULTA POR DEFECTO) ================= -->
+    <section id="seccion-cotizador" class="section-content space-y-8">
+      <form id="cotizacionForm" class="max-w-4xl mx-auto space-y-8">
+        
+        <div class="border-b border-neutral-200 pb-4 flex items-center justify-between">
+          <h2 class="text-2xl font-bold tracking-tight text-neutral-900 flex items-center gap-3">
+            <i class="fa-solid fa-calculator text-neutral-700"></i> Cotizador Corporativo ZSLT
+          </h2>
+          <span class="text-xs font-mono text-neutral-400 uppercase tracking-widest">Business Suite</span>
+        </div>
+
+        <!-- Datos generales -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="executive-card p-6 rounded-2xl space-y-2">
+            <label class="block text-xs font-bold uppercase tracking-wider text-neutral-400">Folio de Referencia</label>
+            <input type="text" id="folio" readonly class="w-full bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 text-neutral-700 font-mono text-sm">
+          </div>
+          <div class="executive-card p-6 rounded-2xl space-y-2">
+            <label class="block text-xs font-bold uppercase tracking-wider text-neutral-400">Fecha de Emisión</label>
+            <input type="text" id="fechaCotizacion" readonly class="w-full bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 text-neutral-700 text-sm font-mono">
+          </div>
+        </div>
+
+        <!-- Datos del Cliente -->
+        <div class="executive-card p-6 sm:p-8 rounded-2xl space-y-6">
+          <h3 class="text-lg font-semibold text-neutral-900 flex items-center gap-2">
+            <i class="fa-solid fa-building text-neutral-700"></i> Información Corporativa
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="md:col-span-3">
+              <label class="block text-sm font-medium text-neutral-700 mb-2">Razón Social <span class="text-neutral-400">*</span></label>
+              <input type="text" id="razonSocial" required class="w-full bg-white border border-neutral-300 rounded-xl px-4 py-3 text-neutral-900 focus:outline-none focus:border-black transition shadow-sm">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-neutral-700 mb-2">Nombre del Contacto <span class="text-neutral-400">*</span></label>
+              <input type="text" id="contacto" required class="w-full bg-white border border-neutral-300 rounded-xl px-4 py-3 text-neutral-900 focus:outline-none focus:border-black transition shadow-sm">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-neutral-700 mb-2">Teléfono <span class="text-neutral-400">*</span></label>
+              <input type="tel" id="telefono" required pattern="[0-9]{10}" placeholder="10 dígitos" class="w-full bg-white border border-neutral-300 rounded-xl px-4 py-3 text-neutral-900 focus:outline-none focus:border-black transition shadow-sm font-mono">
+            </div>
+          </div>
+        </div>
+
+        <!-- Ruta (Origen y Destino) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Origen -->
+          <div class="executive-card p-6 sm:p-8 rounded-2xl space-y-4">
+            <h3 class="text-lg font-semibold text-neutral-900 flex items-center gap-2">
+              <i class="fa-solid fa-location-dot text-neutral-700"></i> Origen del Envío
+            </h3>
+            <div>
+              <label class="block text-sm font-medium text-neutral-700 mb-2">Código Postal <span class="text-neutral-400">*</span></label>
+              <input type="text" id="cpOrigen" required maxlength="5" pattern="[0-9]{5}" placeholder="Ej. 44100" class="w-full bg-white border border-neutral-300 rounded-xl px-4 py-3 text-neutral-900 focus:outline-none focus:border-black transition font-mono shadow-sm">
+              <p id="locOrigen" class="text-xs text-neutral-500 mt-2 min-h-[16px] font-medium"></p>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-neutral-700 mb-2">Domicilio Específico (Opcional)</label>
+              <input type="text" id="domicilioOrigen" placeholder="Calle, número, colonia" class="w-full bg-white border border-neutral-300 rounded-xl px-4 py-3 text-neutral-900 focus:outline-none focus:border-black transition shadow-sm">
+            </div>
+          </div>
+
+          <!-- Destino -->
+          <div class="executive-card p-6 sm:p-8 rounded-2xl space-y-4">
+            <h3 class="text-lg font-semibold text-neutral-900 flex items-center gap-2">
+              <i class="fa-solid fa-flag-checkered text-neutral-700"></i> Destino del Envío
+            </h3>
+            <div>
+              <label class="block text-sm font-medium text-neutral-700 mb-2">Código Postal <span class="text-neutral-400">*</span></label>
+              <input type="text" id="cpDestino" required maxlength="5" pattern="[0-9]{5}" placeholder="Ej. 48740" class="w-full bg-white border border-neutral-300 rounded-xl px-4 py-3 text-neutral-900 focus:outline-none focus:border-black transition font-mono shadow-sm">
+              <p id="locDestino" class="text-xs text-neutral-500 mt-2 min-h-[16px] font-medium"></p>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-neutral-700 mb-2">Domicilio Específico (Opcional)</label>
+              <input type="text" id="domicilioDestino" placeholder="Calle, número, colonia" class="w-full bg-white border border-neutral-300 rounded-xl px-4 py-3 text-neutral-900 focus:outline-none focus:border-black transition shadow-sm">
+            </div>
+          </div>
+        </div>
+
+        <!-- Detalles de Carga -->
+        <div class="executive-card p-6 sm:p-8 rounded-2xl space-y-6">
+          <h3 class="text-lg font-semibold text-neutral-900 flex items-center gap-2">
+            <i class="fa-solid fa-boxes-stacked text-neutral-700"></i> Especificaciones de Carga
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="md:col-span-3">
+              <label class="block text-sm font-medium text-neutral-700 mb-2">Descripción del Producto <span class="text-neutral-400">*</span></label>
+              <input type="text" id="tipoProducto" required placeholder="Ej. Maquinaria industrial, mercancía general" class="w-full bg-white border border-neutral-300 rounded-xl px-4 py-3 text-neutral-900 focus:outline-none focus:border-black transition shadow-sm">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-neutral-700 mb-2">Peso <span class="text-neutral-400">*</span></label>
+              <div class="flex gap-2">
+                <input type="number" id="peso" required min="0" step="0.01" class="flex-1 bg-white border border-neutral-300 rounded-xl px-4 py-3 text-neutral-900 focus:outline-none focus:border-black transition shadow-sm">
+                <select id="unidadPeso" class="bg-neutral-100 border border-neutral-300 rounded-xl px-4 py-3 text-neutral-900 focus:outline-none focus:border-black transition font-medium">
+                  <option value="kg">Kg</option>
+                  <option value="ton">Ton</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-neutral-700 mb-2">Maniobra Especial <span class="text-neutral-400">*</span></label>
+              <select id="maniobra" required class="w-full bg-white border border-neutral-300 rounded-xl px-4 py-3 text-neutral-900 focus:outline-none focus:border-black transition shadow-sm">
+                <option value="">Seleccionar</option>
+                <option value="No">No</option>
+                <option value="Sí">Sí</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-neutral-700 mb-2">Fecha Estimada de Carga <span class="text-neutral-400">*</span></label>
+              <input type="date" id="fechaCarga" required class="w-full bg-white border border-neutral-300 rounded-xl px-4 py-3 text-neutral-900 focus:outline-none focus:border-black transition shadow-sm">
+            </div>
+          </div>
+        </div>
+
+        <!-- Cálculo y Mapa -->
+        <div class="executive-card p-6 sm:p-8 rounded-2xl space-y-6">
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div>
+              <h3 class="text-lg font-semibold text-neutral-900">Análisis de Ruta y Distancia</h3>
+              <p class="text-xs text-neutral-500">Cálculo automatizado por red vial nacional</p>
+            </div>
+            <button type="button" id="btnCalcularRuta" class="btn-black px-6 py-3 rounded-xl font-bold flex items-center gap-2 shadow-sm">
+              <i class="fa-solid fa-route"></i> Calcular Ruta
+            </button>
+          </div>
+
+          <div id="resultadoRuta" class="hidden space-y-6 pt-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="bg-neutral-50 border border-neutral-200 p-4 rounded-xl">
+                <p class="text-xs text-neutral-400 uppercase tracking-wider mb-1 font-bold">Distancia Total</p>
+                <p class="text-2xl font-extrabold text-neutral-900 font-mono" id="distanciaKM">0 km</p>
+              </div>
+              <div class="bg-neutral-50 border border-neutral-200 p-4 rounded-xl">
+                <p class="text-xs text-neutral-400 uppercase tracking-wider mb-1 font-bold">Tiempo Estimado</p>
+                <p class="text-2xl font-extrabold text-neutral-900 font-mono" id="tiempoEstimado">0 h</p>
+              </div>
+              <div class="bg-neutral-50 border border-neutral-200 p-4 rounded-xl">
+                <p class="text-xs text-neutral-400 uppercase tracking-wider mb-1 font-bold">Estatus del Cálculo</p>
+                <p class="text-sm font-bold text-neutral-700 mt-2"><i class="fa-solid fa-circle-check text-black mr-1"></i> Optimizado</p>
+              </div>
+            </div>
+            
+            <div id="map"></div>
+
+            <!-- Cuadro de Cotización Exprés -->
+            <div id="cotizacionExpress" class="hidden bg-neutral-900 text-white rounded-xl p-6 space-y-4 shadow-lg">
+              <div class="flex items-center justify-between border-b border-neutral-800 pb-4">
+                <span class="text-xs font-bold text-neutral-400 uppercase tracking-widest">Tarifario ZSLT</span>
+                <span class="text-xs font-mono text-neutral-300" id="rangoAplicado">-</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-neutral-300 text-sm font-medium">Inversión Estimada del Flete:</span>
+                <span class="text-3xl font-extrabold text-white font-mono" id="montoCotizacion">$0.00 MXN</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Botones de Acción -->
+        <div class="flex flex-col sm:flex-row gap-4 justify-end pt-4">
+          <button type="button" id="btnLimpiar" class="px-6 py-3 rounded-xl font-medium bg-neutral-100 border border-neutral-300 text-neutral-700 hover:bg-neutral-200 transition">
+            <i class="fa-solid fa-eraser mr-2"></i> Reiniciar
+          </button>
+          <button type="submit" id="btnGenerar" class="btn-black px-8 py-3 rounded-xl font-bold flex items-center justify-center gap-2 shadow-sm">
+            <i class="fa-solid fa-file-arrow-down"></i> Generar Cotización Formal
+          </button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <!-- Modal de Resumen Ejecutivo -->
+  <div id="modalResumen" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white border border-neutral-200 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-6 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-neutral-200 pb-4">
+        <div class="flex items-center gap-3">
+          <span class="text-lg font-black tracking-widest text-black">ZSLT</span>
+          <span class="text-xs px-2.5 py-1 rounded-full bg-neutral-100 border border-neutral-200 text-neutral-700 font-mono font-bold">Documento Oficial</span>
+        </div>
+        <button onclick="cerrarModal()" class="text-neutral-400 hover:text-black text-xl">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="contenidoResumen" class="space-y-4 text-sm text-neutral-700"></div>
+      <div class="flex justify-end gap-3 pt-4 border-t border-neutral-200">
+        <button onclick="cerrarModal()" class="px-5 py-2.5 rounded-xl bg-neutral-100 border border-neutral-300 text-neutral-700 hover:bg-neutral-200 font-medium">Cerrar</button>
+        <button onclick="window.print()" class="btn-black px-6 py-2.5 rounded-xl font-bold flex items-center gap-2">
+          <i class="fa-solid fa-print"></i> Imprimir / PDF
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Control de Pestañas (Ocultar y mostrar secciones de forma animada)
+    function cambiarSeccion(seccionId, btnElement) {
+      document.querySelectorAll('.section-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('btn-tab-active', 'text-white'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.add('text-neutral-600'));
+
+      document.getElementById(`seccion-${seccionId}`).classList.add('active');
+      btnElement.classList.add('btn-tab-active');
+      btnElement.classList.remove('text-neutral-600');
+
+      if(seccionId === 'cotizador' && map) {
+        setTimeout(() => map.invalidateSize(), 200);
+      }
+    }
+
+    // Lógica de Rastreo conectada con app.py
+    function rastrearPedido() {
+        const orderId = document.getElementById('orderId').value;
+        const divResultado = document.getElementById('resultado-rastreo');
+        
+        if(!orderId) {
+            mostrarNotificacion("Ingresa un número de orden válido.", "error");
+            return;
+        }
+
+        divResultado.classList.remove('hidden');
+        divResultado.innerHTML = '<div class="flex items-center gap-3"><div class="loader"></div><span class="text-neutral-600 text-sm">Consultando registros en el servidor...</span></div>';
+
+        fetch('/api/track', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ order_id: orderId })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if(data.success) {
+                divResultado.innerHTML = `
+                    <div class="flex items-center justify-between mb-4 border-b border-neutral-200 pb-3">
+                        <span class="font-mono font-bold text-neutral-900 tracking-wide">ID: ${orderId.toUpperCase()}</span>
+                        <span class="text-xs px-3 py-1 rounded-full bg-black text-white font-semibold">${data.data.status}</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                        <div class="bg-neutral-50 p-4 rounded-xl border border-neutral-200">
+                            <span class="text-xs text-neutral-400 uppercase font-bold block mb-1">Ubicación Actual</span>
+                            <p class="text-neutral-800 font-semibold">${data.data.location}</p>
+                        </div>
+                        <div class="bg-neutral-50 p-4 rounded-xl border border-neutral-200">
+                            <span class="text-xs text-neutral-400 uppercase font-bold block mb-1">Entrega Estimada</span>
+                            <p class="text-neutral-800 font-semibold">${data.data.estimated_delivery}</p>
+                        </div>
+                    </div>
+                `;
+            } else {
+                divResultado.innerHTML = `<p class="text-red-600 text-sm font-medium flex items-center gap-2"><i class="fa-solid fa-circle-exclamation"></i> ${data.message}</p>`;
+            }
+        })
+        .catch(() => {
+            divResultado.innerHTML = '<p class="text-red-600 text-sm"><i class="fa-solid fa-wifi mr-2"></i> Error de conexión con app.py</p>';
+        });
+    }
+
+    let map, routeLayer;
+    let distanciaCalculada = 0, tiempoCalculado = 0, cotizacionExpress = 0;
+    let datosCPOrigen = null, datosCPDestino = null;
+    let contadorFolio = 1;
+
+    const TARIFARIO = [
+      { min: 1.00, max: 65.00, valor: 6000.00, texto: 'Tarifa Base (1 - 65 km)' },
+      { min: 66.00, max: 125.00, valor: 50.00, texto: '66 - 125 km' },
+      { min: 126.00, max: 200.00, valor: 49.50, texto: '126 - 200 km' },
+      { min: 201.00, max: Infinity, valor: 45.00, texto: 'Ruta Extendida (+201 km)' }
+    ];
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const hoy = new Date();
+      document.getElementById('folio').value = `ZSLT-${hoy.getFullYear()}${String(hoy.getMonth()+1).padStart(2,'0')}-${String(contadorFolio).padStart(3,'0')}`;
+      document.getElementById('fechaCotizacion').value = hoy.toLocaleDateString('es-MX');
+
+      map = L.map('map').setView([23.6345, -102.5528], 5);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap'
+      }).addTo(map);
+
+      document.getElementById('cpOrigen').addEventListener('input', async function() {
+        if(this.value.length === 5) datosCPOrigen = await geocodificarCP(this.value, 'Origen');
+      });
+      document.getElementById('cpDestino').addEventListener('input', async function() {
+        if(this.value.length === 5) datosCPDestino = await geocodificarCP(this.value, 'Destino');
+      });
+
+      document.getElementById('btnCalcularRuta').addEventListener('click', calcularRuta);
+      document.getElementById('cotizacionForm').addEventListener('submit', generarCotizacion);
+    });
+
+    async function geocodificarCP(cp, tipo) {
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&countrycodes=mx&postalcode=${cp}&limit=1`, {
+          headers: { 'User-Agent': 'ZSLT-Portal/1.0' }
+        });
+        const data = await res.json();
+        if(data.length > 0) {
+          document.getElementById(`loc${tipo}`).innerHTML = `<i class="fa-solid fa-check text-black"></i> ${data[0].display_name}`;
+          return { lat: parseFloat(data[0].lat), lon: parseFloat(data[0].lon) };
+        }
+      } catch(e) {}
+      document.getElementById(`loc${tipo}`).textContent = 'CP no localizado';
+      return null;
+    }
+
+    async function calcularRuta() {
+      if(!datosCPOrigen || !datosCPDestino) {
+        mostrarNotificacion('Valide los códigos postales antes de calcular.', 'error');
+        return;
+      }
+      const url = `https://router.project-osrm.org/route/v1/driving/${datosCPOrigen.lon},${datosCPOrigen.lat};${datosCPDestino.lon},${datosCPDestino.lat}?overview=full&geometries=geojson`;
+      const res = await fetch(url);
+      const data = await res.json();
+
+      if(data.code === 'Ok') {
+        const route = data.routes[0];
+        distanciaCalculada = parseFloat((route.distance / 1000).toFixed(2));
+        tiempoCalculado = parseFloat((route.duration / 3600).toFixed(2));
+
+        const rango = TARIFARIO.find(r => distanciaCalculada >= r.min && distanciaCalculada <= r.max) || TARIFARIO[TARIFARIO.length - 1];
+        cotizacionExpress = rango.texto.includes('Base') ? rango.valor : distanciaCalculada * rango.valor;
+
+        document.getElementById('distanciaKM').textContent = `${distanciaCalculada} km`;
+        document.getElementById('tiempoEstimado').textContent = `${Math.floor(tiempoCalculado)}h`;
+        document.getElementById('montoCotizacion').textContent = new Intl.NumberFormat('es-MX', {style:'currency', currency:'MXN'}).format(cotizacionExpress);
+        
+        document.getElementById('resultadoRuta').classList.remove('hidden');
+        document.getElementById('cotizacionExpress').classList.remove('hidden');
+
+        if(routeLayer) map.removeLayer(routeLayer);
+        routeLayer = L.polyline(route.geometry.coordinates.map(c => [c[1], c[0]]), {color: '#000000', weight: 4}).addTo(map);
+        map.fitBounds(routeLayer.getBounds(), {padding: [30,30]});
+      }
+    }
+
+    function generarCotizacion(e) {
+      e.preventDefault();
+      if(distanciaCalculada === 0) {
+        mostrarNotificacion('Primero calcula la ruta.', 'error');
+        return;
+      }
+      const d = {
+        folio: document.getElementById('folio').value,
+        cliente: document.getElementById('razonSocial').value,
+        contacto: document.getElementById('contacto').value,
+        origen: document.getElementById('cpOrigen').value,
+        destino: document.getElementById('cpDestino').value,
+        producto: document.getElementById('tipoProducto').value,
+        peso: `${document.getElementById('peso').value} ${document.getElementById('unidadPeso').value}`,
+        distancia: distanciaCalculada,
+        total: cotizacionExpress
+      };
+
+      document.getElementById('contenidoResumen').innerHTML = `
+        <div class="space-y-3">
+          <p><strong>Cliente:</strong> ${d.cliente}</p>
+          <p><strong>Contacto:</strong> ${d.contacto}</p>
+          <p><strong>Ruta:</strong> CP ${d.origen} ➔ CP ${d.destino} (${d.distancia} km)</p>
+          <p><strong>Carga:</strong> ${d.producto} (${d.peso})</p>
+          <div class="p-4 rounded-xl bg-neutral-900 text-white flex justify-between items-center">
+            <span class="font-bold">Total Estimado:</span>
+            <span class="text-xl font-mono font-bold">${new Intl.NumberFormat('es-MX', {style:'currency', currency:'MXN'}).format(d.total)} MXN</span>
+          </div>
+        </div>
+      `;
+      document.getElementById('modalResumen').classList.remove('hidden');
+    }
+
+    function cerrarModal() { document.getElementById('modalResumen').classList.add('hidden'); }
+    function mostrarNotificacion(msg, tipo) {
+      const n = document.createElement('div');
+      n.className = `fixed top-24 right-4 z-50 px-5 py-3 rounded-xl text-xs font-bold text-white shadow-lg ${tipo==='error'?'bg-red-600':'bg-black'}`;
+      n.textContent = msg;
+      document.body.appendChild(n);
+      setTimeout(() => n.remove(), 3000);
+    }
+  </script>
+</body>
+</html>
